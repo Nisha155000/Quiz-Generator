@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quiz Generator | Ollama & LangChain RAG</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="app-header">
+            <div class="brand-title">
+                <div class="logo-badge">01</div>
+                <div class="brand-text">
+                    <h1>QUIZ GENERATOR</h1>
+                    <p>AI-POWERED CANDIDATE ASSESSMENT ENGINE</p>
+                </div>
+            </div>
+
+            <div class="tech-stack-pills">
+                <span class="pill" id="ollamaStatusPill"><i class="fa-solid fa-microchip"></i> Ollama LLM</span>
+                <span class="pill"><i class="fa-solid fa-link"></i> LangChain RAG</span>
+                <span class="pill"><i class="fa-solid fa-database"></i> Vector DB</span>
+                <span class="pill"><i class="fa-solid fa-cubes"></i> Flask Backend</span>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <main class="main-grid">
+            <!-- Left Column: Controls (Upload & Quiz Config) -->
+            <aside class="sidebar-panel">
+                
+                <!-- Card 1: Document Upload -->
+                <section class="card upload-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-file-arrow-up"></i> 1. Document Ingestion</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="drop-zone" id="dropZone">
+                            <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                            <p class="drop-text">Drag & drop your file here, or <span class="browse-btn">browse</span></p>
+                            <span class="file-limits">Supports PDF, DOCX, TXT, MD (Max 32MB)</span>
+                            <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" style="display: none;">
+                        </div>
+
+                        <!-- Progress / Status Indicator -->
+                        <div class="upload-status" id="uploadStatus" style="display: none;">
+                            <div class="file-meta">
+                                <i class="fa-solid fa-file-code file-icon"></i>
+                                <div class="file-details">
+                                    <span class="file-name" id="fileName">document.pdf</span>
+                                    <span class="file-stats" id="fileStats">Parsing document...</span>
+                                </div>
+                                <button class="btn-icon" id="removeFileBtn" title="Remove Document"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Card 2: Quiz Configuration -->
+                <section class="card config-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-sliders"></i> 2. Quiz Parameters</h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Number of Questions -->
+                        <div class="form-group">
+                            <label for="numQuestionsRange">Number of Questions: <strong id="questionCountVal">5</strong></label>
+                            <input type="range" id="numQuestionsRange" min="3" max="20" value="5" step="1">
+                        </div>
+
+                        <!-- Difficulty Level -->
+                        <div class="form-group">
+                            <label>Difficulty Level:</label>
+                            <div class="segmented-control">
+                                <button class="segment-btn" data-value="Easy">Easy</button>
+                                <button class="segment-btn active" data-value="Medium">Medium</button>
+                                <button class="segment-btn" data-value="Hard">Hard</button>
+                            </div>
+                        </div>
+
+                        <!-- LLM Model Selector -->
+                        <div class="form-group">
+                            <label for="modelSelect">Ollama LLM Model:</label>
+                            <select id="modelSelect" class="form-select">
+                                <option value="llama3.2:1b" selected>llama3.2:1b (Default)</option>
+                                <option value="llama3.2">llama3.2 (3B)</option>
+                            </select>
+                        </div>
+
+                        <!-- Optional Topic Filter -->
+                        <div class="form-group">
+                            <label for="topicInput">Focus Topic (Optional):</label>
+                            <input type="text" id="topicInput" class="form-input" placeholder="e.g. System Architecture, Core Concepts">
+                        </div>
+
+                        <!-- Generate Button -->
+                        <button id="generateBtn" class="btn btn-primary btn-block" disabled>
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Assessment
+                        </button>
+                    </div>
+                </section>
+
+            </aside>
+
+            <!-- Right Column: Quiz Workspace & Output -->
+            <section class="content-panel">
+                
+                <!-- Welcome Placeholder State -->
+                <div class="card placeholder-card" id="placeholderCard">
+                    <div class="empty-state">
+                        <div class="pulse-icon">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <h3>Ready to Generate Candidate Quiz</h3>
+                        <p>Upload a document on the left panel to split text into chunks, index into Vector DB, and generate custom MCQs via Ollama LLM.</p>
+                        <div class="feature-tags">
+                            <span><i class="fa-solid fa-check"></i> Automated Answer Keys</span>
+                            <span><i class="fa-solid fa-check"></i> Detailed Explanations</span>
+                            <span><i class="fa-solid fa-check"></i> PDF / CSV Export</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="card loading-card" id="loadingCard" style="display: none;">
+                    <div class="spinner-container">
+                        <div class="quantum-spinner"></div>
+                        <h3 id="loadingTitle">Analyzing Document & Generating MCQs...</h3>
+                        <p id="loadingSubtitle">LangChain RAG engine retrieving context chunks & querying Ollama LLM...</p>
+                    </div>
+                </div>
+
+                <!-- Quiz Workspace Card -->
+                <div class="card workspace-card" id="workspaceCard" style="display: none;">
+                    <!-- Workspace Header Tabs -->
+                    <div class="workspace-header">
+                        <div class="tab-buttons">
+                            <button class="tab-btn active" id="tabTakeQuiz"><i class="fa-solid fa-pen-to-square"></i> Take Assessment</button>
+                            <button class="tab-btn" id="tabEditExport"><i class="fa-solid fa-list-check"></i> Question Review & Export</button>
+                        </div>
+                        <div class="quiz-badge" id="quizMetaBadge">5 Questions • Medium</div>
+                    </div>
+
+                    <!-- TAB 1: Take Assessment (Candidate Mode) -->
+                    <div class="tab-content" id="tabContentQuiz">
+                        
+                        <!-- Score Header Banner (Shown after submission) -->
+                        <div class="score-banner" id="scoreBanner" style="display: none;">
+                            <div class="score-summary-grid">
+                                <div class="score-circle-box">
+                                    <span class="score-percent" id="scorePercent">80%</span>
+                                    <span class="score-label">Final Score</span>
+                                </div>
+                                <div class="score-breakdown">
+                                    <h3 id="scoreHeadline">Great Performance!</h3>
+                                    <p id="scoreSubline">You answered 4 out of 5 questions correctly.</p>
+                                    <button class="btn btn-secondary btn-sm" id="retryQuizBtn"><i class="fa-solid fa-rotate-right"></i> Retake Quiz</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="quiz-questions-list" id="quizQuestionsList">
+                            <!-- Dynamic MCQ Cards render here -->
+                        </div>
+
+                        <div class="quiz-footer-actions">
+                            <button class="btn btn-success btn-lg" id="submitQuizBtn">
+                                <i class="fa-solid fa-paper-plane"></i> Submit Assessment
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: Question Review & Export Hub -->
+                    <div class="tab-content" id="tabContentReview" style="display: none;">
+                        <div class="export-actions-bar">
+                            <h3><i class="fa-solid fa-file-export"></i> Export Candidate Assessment</h3>
+                            <div class="export-btn-group">
+                                <button class="btn btn-outline" id="exportPdfBtn"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+                                <button class="btn btn-outline" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
+                                <button class="btn btn-outline" id="exportJsonBtn"><i class="fa-solid fa-file-code"></i> Download JSON</button>
+                            </div>
+                        </div>
+
+                        <div class="review-questions-list" id="reviewQuestionsList">
+                            <!-- Questions editor view renders here -->
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

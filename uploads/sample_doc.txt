@@ -1,0 +1,13 @@
+Artificial Intelligence and Machine Learning Concepts
+
+1. Neural Networks
+Artificial Neural Networks (ANNs) are computing systems inspired by the biological neural networks that constitute animal brains. An ANN is based on a collection of connected units or nodes called artificial neurons, which loosely model the neurons in a biological brain. Each connection can transmit a signal to other neurons.
+
+2. Deep Learning Frameworks
+Deep learning is a subset of machine learning based on artificial neural networks with representation learning. Frameworks such as PyTorch and TensorFlow provide high-level abstractions to construct, train, and evaluate complex deep learning models efficiently.
+
+3. Natural Language Processing (NLP)
+Natural Language Processing is a subfield of linguistics, computer science, and artificial intelligence concerned with the interactions between computers and human language. Large Language Models (LLMs) like GPT and Llama utilize transformer architecture to process and generate natural language text.
+
+4. Retrieval-Augmented Generation (RAG)
+Retrieval-Augmented Generation (RAG) combines pre-trained language models with an external information retrieval system. By retrieving relevant document chunks from a vector database (such as ChromaDB or FAISS), RAG grounds LLM responses in verifiable factual context, reducing hallucinations and enabling document-specific reasoning.
